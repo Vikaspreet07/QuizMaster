@@ -13,21 +13,26 @@ let currentIndex = 0;
 let startTime = 0;
 const answers = {};
 
-async function loadQuiz() {
-    const response = await fetch("/api/quizzes/" + quizId);
-    if (response.status === 404) {
+function showLoadError(text) {
     document.getElementById("quiz-title").textContent = "Quiz";
-    message.textContent = "Quiz not found.";
-    return;
-    }
+    message.textContent = text;
+    startForm.hidden = true;
+}
 
-    if (!response.ok) {
-        document.getElementById("quiz-title").textContent = "Quiz";
-        message.textContent =
-            "Something went wrong. Please try again later.";
+async function loadQuiz() {
+    const loadError = "Something went wrong. Please try again later.";
+    try {
+        const response = await fetch("/api/quizzes/" + quizId);
+        if (!response.ok) {
+            showLoadError(response.status === 404 ? "Quiz not found." : loadError);
+            return;
+        }
+        quiz = await response.json();
+    } catch (error) {
+        showLoadError(loadError);
         return;
     }
-    quiz = await response.json();
+
     document.getElementById("quiz-title").textContent = quiz.title;
     document.getElementById("quiz-description").textContent = quiz.description;
     document.getElementById("quiz-category").textContent = quiz.category;
